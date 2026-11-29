@@ -3,13 +3,6 @@ import { defineConfig } from 'oxlint';
 
 const REGEXP_RULE_PREFIX = 'regexp/';
 
-// Type-only imports are erased at build time, so they may cross these boundaries.
-const HOST_API_MESSAGE = 'The Joplin plugin API is only available in src/host and src/index.ts.';
-const API_PATHS = [
-    { name: 'api', message: HOST_API_MESSAGE, allowTypeImports: true },
-    { name: 'api/types', message: HOST_API_MESSAGE, allowTypeImports: true },
-];
-
 /**
  * The plugin's own rules from its recommended preset. The preset also reconfigures
  * core rules (e.g. `no-invalid-regexp`), which oxlint's categories already cover.
@@ -18,7 +11,7 @@ const regexpRecommendedRules = Object.fromEntries(
     Object.entries(configs['flat/recommended'].rules).filter(([name]) => name.startsWith(REGEXP_RULE_PREFIX))
 );
 
-// Complexity limits and dead-code checks are enforced by fallow (`.fallowrc.json`).
+// Fallow enforces runtime boundaries, dead-code checks, and complexity limits (`.fallowrc.json`).
 export default defineConfig({
     plugins: ['eslint', 'typescript', 'import', 'vitest', 'unicorn', 'oxc'],
     jsPlugins: ['eslint-plugin-regexp'],
@@ -120,50 +113,6 @@ export default defineConfig({
             files: ['src/logger.ts'],
             rules: {
                 'no-console': 'off',
-            },
-        },
-
-        // Runtime boundaries. Later overrides replace (not merge) rule options, so contentScripts repeats API_PATHS.
-        {
-            files: ['src/**/*.ts'],
-            excludeFiles: ['src/index.ts', 'src/host/**'],
-            rules: {
-                'no-restricted-imports': ['error', { paths: API_PATHS }],
-            },
-        },
-        {
-            files: ['src/contentScripts/**/*.ts'],
-            rules: {
-                'no-restricted-imports': [
-                    'error',
-                    {
-                        paths: API_PATHS,
-                        patterns: [
-                            {
-                                regex: '^(\\.\\./)+host/',
-                                message: 'Content scripts run in the editor and cannot import host code.',
-                                allowTypeImports: true,
-                            },
-                        ],
-                    },
-                ],
-            },
-        },
-        {
-            files: ['src/host/**/*.ts'],
-            rules: {
-                'no-restricted-imports': [
-                    'error',
-                    {
-                        patterns: [
-                            {
-                                regex: '^(\\.\\./)+contentScripts/',
-                                message: 'Host code cannot import code bundled for the editor content scripts.',
-                                allowTypeImports: true,
-                            },
-                        ],
-                    },
-                ],
             },
         },
 

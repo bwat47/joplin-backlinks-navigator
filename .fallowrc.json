@@ -2,7 +2,8 @@
     "$schema": "./node_modules/fallow/schema.json",
     "entry": ["src/index.ts", "src/contentScripts/backlinksNavigator.ts"],
     "supportEntry": ["src/**/*.test.ts"],
-    "ignorePatterns": ["**/*.d.ts", "api/**"],
+    "ignorePatterns": ["**/*.d.ts"],
+    "ignoreFindings": ["api/**"],
     "typeAware": {
         "enabled": true
     },
@@ -12,7 +13,21 @@
         "test-only-exports": "warn",
         "require-suppression-reason": "error"
     },
+    "boundaries": {
+        "zones": [
+            { "name": "host", "patterns": ["src/index.ts", "src/host/**"] },
+            { "name": "editor", "patterns": ["src/contentScripts/**"] },
+            { "name": "shared", "patterns": ["src/**"] },
+            { "name": "joplin-api", "patterns": ["api/**"] }
+        ],
+        "rules": [
+            { "from": "host", "allow": ["shared", "joplin-api"], "allowTypeOnly": ["editor"] },
+            { "from": "editor", "allow": ["shared"], "allowTypeOnly": ["host", "joplin-api"] },
+            { "from": "shared", "allow": [], "allowTypeOnly": ["host", "editor", "joplin-api"] }
+        ]
+    },
     "health": {
+        "ignore": ["api/**"],
         "maxCognitive": 15,
         "maxCyclomatic": 20
     }

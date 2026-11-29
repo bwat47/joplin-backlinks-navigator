@@ -266,6 +266,13 @@ also lists Lezer as external, but only the host imports it, so Lezer is bundled 
 
 ## Design Intent
 
+Fallow checks runtime imports between the host (`src/index.ts` and `src/host/`), the editor
+(`src/contentScripts/`), shared code (the rest of `src/`), and the Joplin API (`api/`).
+Both runtimes can import shared code, and only the host can import Joplin API values.
+Type-only imports can cross these boundaries. Run `npm run lint:boundaries` to check the rules.
+Fallow keeps the generated API files in its import graph and filters out their dead-code and
+complexity findings.
+
 The project keeps a few boundaries clear:
 
 - Joplin API work stays in the plugin host.
